@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3B82F6" />
+    <meta name="description" content="AIの力で目標達成を自動化する、次世代スケジュール管理アプリ" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=180&h=180" />
+    
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://images.pexels.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Google Fonts - Noto Sans Japanese for better Japanese text rendering -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    
+    <title>TaskFlow AI - AIが目標を実行計画に変換</title>
+    
+    <style>
+      body {
+        font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Custom animations for better UX */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .animation-delay-200 { animation-delay: 200ms; }
+      .animation-delay-400 { animation-delay: 400ms; }
+      
+      /* PWA install prompt styles */
+      .install-prompt {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px 24px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+        max-width: 90vw;
+      }
+      
+      /* Slider customization */
+      .slider {
+        background: linear-gradient(to right, #e5e7eb 0%, #e5e7eb var(--value), #3b82f6 var(--value), #3b82f6 100%);
+      }
+      
+      .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+                appearance: none;
+        width: 20px;
+        height: 20px;
+        background: #3b82f6;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      
+      .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        background: #3b82f6;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-C8UWIb4B.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BYhwjde2.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    
+    <script>
+      // PWA install prompt handling
+      let deferredPrompt;
+      let installPromptShown = false;
+      
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Show custom install prompt after user has been on site for 30 seconds
+        setTimeout(() => {
+          if (deferredPrompt && !installPromptShown && !window.matchMedia('(display-mode: standalone)').matches) {
+            showInstallPrompt();
+          }
+        }, 30000);
+      });
+      
+      function showInstallPrompt() {
+        installPromptShown = true;
+        
+        const promptElement = document.createElement('div');
+        promptElement.className = 'install-prompt';
+        promptElement.innerHTML = `
+          <div style="text-align: center;">
+            <div style="font-weight: 600; margin-bottom: 8px; color: #1f2937;">📱 TaskFlow AIをインストール</div>
+            <div style="font-size: 14px; color: #6b7280; margin-bottom: 12px;">ホーム画面に追加してアプリのように使用</div>
+            <div style="display: flex; gap: 8px; justify-content: center;">
+              <button id="install-btn" style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer;">インストール</button>
+              <button id="dismiss-btn" style="background: transparent; color: #6b7280; border: 1px solid #d1d5db; padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer;">後で</button>
+            </div>
+          </div>
+        `;
+        
+        document.body.appendChild(promptElement);
+        
+        document.getElementById('install-btn').addEventListener('click', () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+              deferredPrompt = null;
+              document.body.removeChild(promptElement);
+            });
+          }
+        });
+        
+        document.getElementById('dismiss-btn').addEventListener('click', () => {
+          document.body.removeChild(promptElement);
+        });
+        
+        // Auto-hide after 10 seconds
+        setTimeout(() => {
+          if (document.body.contains(promptElement)) {
+            document.body.removeChild(promptElement);
+          }
+        }, 10000);
+      }
+      
+      // Track PWA usage
+      if (window.matchMedia('(display-mode: standalone)').matches) {
+        console.log('Running as PWA');
+        // Could send analytics event here
+      }
+    </script>
+  </body>
+</html>
